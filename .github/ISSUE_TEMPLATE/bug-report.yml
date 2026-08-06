@@ -13,7 +13,7 @@ body:
     attributes:
       label: SDK version
       description: Exact SDK version shown in the hosted script banner.
-      placeholder: 2.0.0-beta.1
+      placeholder: 2.0.0
     validations:
       required: true
   - type: dropdown

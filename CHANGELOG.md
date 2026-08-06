@@ -4,7 +4,7 @@ All notable changes are documented here. This project follows Semantic Versionin
 
 ## [Unreleased]
 
-## [2.0.0-beta.1] - 2026-08-06
+## [2.0.0] - 2026-08-06
 
 ### Added
 
@@ -32,5 +32,5 @@ All notable changes are documented here. This project follows Semantic Versionin
 
 - The original constructor, callbacks, public Base64 helpers, token store, mutable public configuration, and ambiguous input transaction identifier.
 
-[Unreleased]: https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/compare/v2.0.0-beta.1...HEAD
-[2.0.0-beta.1]: https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/compare/v1.1.0...v2.0.0-beta.1
+[Unreleased]: https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/compare/v1.1.0...v2.0.0

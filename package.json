@@ -1,6 +1,6 @@
 {
   "name": "vq-digitalwallet-apple",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0",
   "private": true,
   "description": "A secure, configurable Apple Pay Web SDK distributed as one GitHub-hosted browser script.",
   "scripts": {

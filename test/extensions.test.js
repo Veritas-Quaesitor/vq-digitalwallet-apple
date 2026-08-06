@@ -391,7 +391,7 @@ describe("Phase 4 controlled extension points", () => {
     ]);
     expect(events.every((event) => event.timestamp === "2026-08-06T10:00:00.000Z"))
       .toBe(true);
-    expect(events.every((event) => event.sdkVersion === "2.0.0-beta.1")).toBe(true);
+    expect(events.every((event) => event.sdkVersion === "2.0.0")).toBe(true);
     expect(JSON.stringify(events)).not.toContain("never-in-events");
   });
 

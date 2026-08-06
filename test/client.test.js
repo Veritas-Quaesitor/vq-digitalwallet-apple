@@ -520,7 +520,7 @@ describe("secure v2 Apple Pay contract", () => {
 
     expect(error.toJSON()).toEqual({
       name: "VqWalletError",
-      sdkVersion: "2.0.0-beta.1",
+      sdkVersion: "2.0.0",
       code: "PAYMENT_FAILED",
       category: "payment",
       message: "Apple Pay failed",
