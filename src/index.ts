@@ -1,0 +1,43 @@
+export { createVqApplePay, VqApplePayClientImpl } from "./apple-pay/client.js";
+export { VqWalletError, isVqWalletError } from "./core/errors.js";
+export { FetchMerchantValidator } from "./transport/merchant-validation.js";
+export { SDK_VERSION } from "./version.js";
+export type { FetchMerchantValidatorOptions } from "./transport/merchant-validation.js";
+export type {
+  ApplePayCardNetwork,
+  ApplePayAvailability,
+  ApplePayClientState,
+  ApplePayDefaultsConfig,
+  ApplePayMerchantConfig,
+  ApplePayMerchantCapability,
+  ApplePayObservabilityConfig,
+  ApplePayPaymentRequestConfig,
+  ApplePayPaymentRequestFactory,
+  ApplePayPaymentRequest,
+  ApplePayPaymentResult,
+  ApplePayPayOptions,
+  ApplePayTimeoutConfig,
+  ApplePayUnavailableReason,
+  ApplePayPlatformConfig,
+  ApplePayPolicyConfig,
+  ApplePayRequestExtension,
+  ApplePayRequestExtensionContext,
+  ApplePayRequestExtensionProvider,
+  ApplePayRequestPreferences,
+  ApplePaySdkLoader,
+  ApplePayClock,
+  ApplePayDisplayItem,
+  ApplePayShippingOption,
+  MerchantValidationContext,
+  MerchantValidationHeaderProvider,
+  MerchantValidationConfig,
+  MerchantValidator,
+  Money,
+  VqApplePayClient,
+  VqApplePayConfig,
+  VqWalletErrorCategory,
+  VqWalletErrorCode,
+  VqWalletLogger,
+  VqApplePayEvent,
+  VqApplePayEventSink,
+} from "./core/contracts.js";

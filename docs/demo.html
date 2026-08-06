@@ -4,8 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VQ Digital Wallet — Apple Pay SDK Demo</title>
-  <!-- Apple Pay JS SDK — registers the <apple-pay-button> web component -->
-  <script src="https://applepay.cdn-apple.com/jsapi/v1.3.7/apple-pay-sdk.js"></script>
+  <script src="vq-apple-pay.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -298,19 +297,19 @@
   <div class="container">
     <div class="hero-emoji">🍎</div>
     <h1>VQ Digital Wallet<br><span class="dim">Apple Pay SDK</span></h1>
-    <p class="tagline">A lightweight JavaScript SDK for integrating Apple Pay into web applications via the W3C Payment Request API.</p>
+    <p class="tagline">One GitHub-hosted browser script with a secure, configurable Apple Pay API.</p>
     <div class="badges">
       <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple" class="badge">
         <span class="badge-label">GitHub</span>
         <span class="badge-value">vq-digitalwallet-apple</span>
       </a>
-      <a href="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/global.html" class="badge">
+      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple#readme" class="badge">
         <span class="badge-label">Docs</span>
-        <span class="badge-value">JSDoc API Reference</span>
+        <span class="badge-value">v2 README and API guide</span>
       </a>
-      <a href="https://www.npmjs.com/package/vq-digitalwallet-apple" class="badge">
-        <span class="badge-label">npm</span>
-        <span class="badge-value">vq-digitalwallet-apple</span>
+      <a href="vq-apple-pay.js" class="badge">
+        <span class="badge-label">SDK</span>
+        <span class="badge-value">vq-apple-pay.js</span>
       </a>
     </div>
   </div>
@@ -350,7 +349,7 @@
     <div class="callout">
       <strong>Note:</strong> The <code>&lt;apple-pay-button&gt;</code> web component renders natively in Safari on macOS and iOS.
       In other browsers the button may not be visible — this is expected. Your live integration will only present
-      the Apple Pay button to users on supported Apple devices, gated by <code>initialize()</code> returning <code>true</code>.
+      the Apple Pay button to users on supported Apple devices, gated by <code>checkAvailability()</code> returning <code>available</code>.
     </div>
   </div>
 </section>
@@ -406,43 +405,31 @@
         <span class="code-lang">JavaScript</span>
         <button class="copy-btn" id="copy-btn" onclick="copyCode()">Copy</button>
       </div>
-      <pre><code><span class="cmt">// npm:  const VqDigitalWalletApple = require('vq-digitalwallet-apple');</span>
-<span class="cmt">// CDN:  window.VqDigitalWalletApple (after loading vqdigitalwalletapple.js from unpkg)</span>
+      <pre><code>&lt;script src="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/vq-apple-pay.js"&gt;&lt;/script&gt;
 
-<span class="kw">const</span> <span class="prop">applePay</span> = <span class="kw">new</span> <span class="fn">VqDigitalWalletApple</span>({
-  <span class="prop">mode</span>:                  <span class="str">'production'</span>,
-  <span class="prop">merchantIdentifier</span>:   <span class="str">'merchant.com.yourcompany'</span>,
-  <span class="prop">merchantName</span>:         <span class="str">'Your Store'</span>,
-  <span class="prop">validationEndpoint</span>:   <span class="str">'https://your-server.com/applepay/validate'</span>,
-  <span class="prop">allowedCardNetworks</span>:  [<span class="str">'visa'</span>, <span class="str">'masterCard'</span>],
-  <span class="prop">merchantCapabilities</span>: [<span class="str">'supports3DS'</span>],
-  <span class="prop">buttonStyle</span>:          <span class="str">'black'</span>,
-  <span class="prop">buttonType</span>:           <span class="str">'buy'</span>,
-  <span class="prop">paymentOptions</span>: {
-    <span class="prop">requestPayerName</span>:      <span class="bool">false</span>,
-    <span class="prop">requestPayerEmail</span>:     <span class="bool">false</span>,
-    <span class="prop">requestPayerPhone</span>:     <span class="bool">false</span>,
-    <span class="prop">requestBillingAddress</span>: <span class="bool">false</span>,
-    <span class="prop">requestShipping</span>:       <span class="bool">false</span>,
-    <span class="prop">shippingType</span>:          <span class="str">'shipping'</span>
+const applePay = VqApplePay.createVqApplePay({
+  merchant: {
+    identifier: "merchant.com.yourcompany",
+    displayName: "Your Store"
   },
-  <span class="prop">onTokenGenerated</span>(<span class="prop">token</span>, <span class="prop">error</span>) {
-    <span class="kw">if</span> (error) { console.<span class="fn">error</span>(<span class="str">'Payment failed:'</span>, error); <span class="kw">return</span>; }
-    <span class="cmt">// Send token to your backend for authorisation</span>
-    <span class="fn">fetch</span>(<span class="str">'/api/process-payment'</span>, {
-      <span class="prop">method</span>: <span class="str">'POST'</span>,
-      <span class="prop">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
-      <span class="prop">body</span>: JSON.<span class="fn">stringify</span>({ token })
-    });
+  defaults: { countryCode: "ZA", currency: "ZAR" },
+  merchantValidation: {
+    endpoint: "https://your-server.com/applepay/validate"
   }
 });
 
-<span class="kw">const</span> <span class="prop">isReady</span> = <span class="kw">await</span> applePay.<span class="fn">initialize</span>();
-<span class="kw">if</span> (isReady) {
-  applePay.<span class="fn">createButton</span>(<span class="str">'pay-button-container'</span>, {
-    <span class="prop">amount</span>:      <span class="num">99.99</span>,
-    <span class="prop">currency</span>:    <span class="str">'ZAR'</span>,
-    <span class="prop">countryCode</span>: <span class="str">'ZA'</span>
+const availability = await applePay.checkAvailability();
+if (availability.status === "available") {
+  VqApplePay.mountApplePayButton("pay-button-container", {
+    buttonStyle: "black",
+    buttonType: "buy",
+    onClick: async () =&gt; {
+      const result = await applePay.pay({
+        merchantTransactionId: "ORDER-12345",
+        amount: { value: "99.99", currency: "ZAR" }
+      });
+          await sendPaymentToBackend({ token: result.token });
+    }
   });
 }</code></pre>
     </div>
@@ -515,9 +502,9 @@
         <div class="flow-num">6</div>
         <div class="flow-body">
           <span class="actor a-sdk">SDK</span>
-          <h4><code>onTokenGenerated</code> called with payment token</h4>
-          <p>The SDK Base64-encodes the encrypted payment token and calls your <code>onTokenGenerated</code> callback.
-          Forward the token to your payment processor for authorisation and settlement.</p>
+          <h4>The payment Promise returns the gateway token</h4>
+          <p>The SDK preserves the original <code>Base64(JSON.stringify(paymentResponse.details))</code> wire format without retaining it.
+          Forward <code>result.token</code> securely to your backend for authorisation and settlement.</p>
         </div>
       </div>
     </div>
@@ -537,7 +524,7 @@
 <footer>
   <div class="container">
     <div class="footer-links">
-      <a href="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/global.html">JSDoc API</a>
+      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple#readme">v2 API guide</a>
       <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple">GitHub</a>
       <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/blob/main/README.md">README</a>
     </div>
@@ -546,6 +533,15 @@
 </footer>
 
 <script>
+  var demoClient = VqApplePay.createVqApplePay({
+    merchant: {
+      identifier: 'merchant.com.example',
+      displayName: 'SDK Demo'
+    },
+    merchantValidation: { endpoint: '/apple-pay/validate' }
+  });
+  demoClient.checkAvailability().catch(function() {});
+
   var BUTTON_TYPES = [
     'plain', 'buy', 'pay', 'order', 'donate', 'subscribe',
     'checkout', 'book', 'add-money', 'contribute', 'reload',
@@ -568,45 +564,33 @@
   });
 
   var RAW_CODE = [
-    "// npm:  const VqDigitalWalletApple = require('vq-digitalwallet-apple');",
-    "// CDN:  window.VqDigitalWalletApple (after loading vqdigitalwalletapple.js from unpkg)",
-    "",
-    "const applePay = new VqDigitalWalletApple({",
-    "  mode:                  'production',",
-    "  merchantIdentifier:   'merchant.com.yourcompany',",
-    "  merchantName:         'Your Store',",
-    "  validationEndpoint:   'https://your-server.com/applepay/validate',",
-    "  allowedCardNetworks:  ['visa', 'masterCard'],",
-    "  merchantCapabilities: ['supports3DS'],",
-    "  buttonStyle:          'black',",
-    "  buttonType:           'buy',",
-    "  paymentOptions: {",
-    "    requestPayerName:      false,",
-    "    requestPayerEmail:     false,",
-    "    requestPayerPhone:     false,",
-    "    requestBillingAddress: false,",
-    "    requestShipping:       false,",
-    "    shippingType:          'shipping'",
-    "  },",
-    "  onTokenGenerated(token, error) {",
-    "    if (error) { console.error('Payment failed:', error); return; }",
-    "    // Send token to your backend for authorisation",
-    "    fetch('/api/process-payment', {",
-    "      method: 'POST',",
-    "      headers: { 'Content-Type': 'application/json' },",
-    "      body: JSON.stringify({ token })",
-    "    });",
-    "  }",
-    "});",
-    "",
-    "const isReady = await applePay.initialize();",
-    "if (isReady) {",
-    "  applePay.createButton('pay-button-container', {",
-    "    amount:      99.99,",
-    "    currency:    'ZAR',",
-    "    countryCode: 'ZA'",
-    "  });",
-    "}"
+    '<script src="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/vq-apple-pay.js"><' + '/script>',
+    '',
+    'const applePay = VqApplePay.createVqApplePay({',
+    '  merchant: {',
+    '    identifier: "merchant.com.yourcompany",',
+    '    displayName: "Your Store"',
+    '  },',
+    '  defaults: { countryCode: "ZA", currency: "ZAR" },',
+    '  merchantValidation: {',
+    '    endpoint: "https://your-server.com/applepay/validate"',
+    '  }',
+    '});',
+    '',
+    'const availability = await applePay.checkAvailability();',
+    'if (availability.status === "available") {',
+    '  VqApplePay.mountApplePayButton("pay-button-container", {',
+    '    buttonStyle: "black",',
+    '    buttonType: "buy",',
+    '    onClick: async () => {',
+    '      const result = await applePay.pay({',
+    '        merchantTransactionId: "ORDER-12345",',
+    '        amount: { value: "99.99", currency: "ZAR" }',
+    '      });',
+    '      await sendPaymentToBackend({ token: result.token });',
+    '    }',
+    '  });',
+    '}'
   ].join('\n');
 
   function copyCode() {

@@ -36,14 +36,27 @@ const mockElements = new Map();
 
 Object.defineProperty(document, "createElement", {
   value: jest.fn((tagName) => {
+    const attributes = new Map();
+    const listeners = new Map();
     const element = {
       tagName: tagName.toUpperCase(),
       appendChild: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      setAttribute: jest.fn(),
-      getAttribute: jest.fn(),
+      addEventListener: jest.fn((type, listener) => listeners.set(type, listener)),
+      removeEventListener: jest.fn((type, listener) => {
+        if (listeners.get(type) === listener) listeners.delete(type);
+      }),
+      setAttribute: jest.fn((name, value) => attributes.set(name, String(value))),
+      getAttribute: jest.fn((name) => attributes.get(name) ?? null),
+      hasAttribute: jest.fn((name) => attributes.has(name)),
+      removeAttribute: jest.fn((name) => attributes.delete(name)),
+      remove: jest.fn(),
+      click: jest.fn(() => listeners.get("click")?.({
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      })),
       style: {},
+      dataset: {},
+      ownerDocument: document,
       // Script specific properties
       src: "",
       async: false,
@@ -170,10 +183,23 @@ global.fetch = jest.fn(() =>
 
 global.AbortController = class AbortController {
   constructor() {
-    this.signal = { aborted: false };
+    const listeners = new Set();
+    this.signal = {
+      aborted: false,
+      addEventListener: (type, listener) => {
+        if (type === "abort") listeners.add(listener);
+      },
+      removeEventListener: (type, listener) => {
+        if (type === "abort") listeners.delete(listener);
+      },
+    };
+    this._listeners = listeners;
   }
   abort() {
+    if (this.signal.aborted) return;
     this.signal.aborted = true;
+    this._listeners.forEach((listener) => listener());
+    this._listeners.clear();
   }
 };
 

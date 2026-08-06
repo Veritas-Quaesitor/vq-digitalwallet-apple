@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "sdkVersion": "2.0.0-beta.1",
+  "lastVerified": null,
+  "applePayJs": {
+    "version": "1.3.8",
+    "verifiedOn": "2026-08-06",
+    "url": "https://applepay.cdn-apple.com/jsapi/v1.3.8/apple-pay-sdk.js",
+    "sri": "sha384-u/9mOkmShCO0v+dqCAZFhiutJuORfzvuyM5i+676iy7mLSWS6rlllHrIt15f/mqH"
+  },
+  "tier1": [
+    {
+      "id": "safari-macos-latest",
+      "browser": "Safari",
+      "os": "macOS",
+      "requirement": "latest stable major",
+      "browserVersion": null,
+      "osVersion": null,
+      "device": null,
+      "status": "pending",
+      "verifiedOn": null,
+      "evidence": null
+    },
+    {
+      "id": "safari-macos-previous",
+      "browser": "Safari",
+      "os": "macOS",
+      "requirement": "previous stable major",
+      "browserVersion": null,
+      "osVersion": null,
+      "device": null,
+      "status": "pending",
+      "verifiedOn": null,
+      "evidence": null
+    },
+    {
+      "id": "safari-ios-latest",
+      "browser": "Safari",
+      "os": "iOS/iPadOS",
+      "requirement": "latest Apple-maintained major",
+      "browserVersion": null,
+      "osVersion": null,
+      "device": null,
+      "status": "pending",
+      "verifiedOn": null,
+      "evidence": null
+    },
+    {
+      "id": "safari-ios-previous",
+      "browser": "Safari",
+      "os": "iOS/iPadOS",
+      "requirement": "previous Apple-maintained major",
+      "browserVersion": null,
+      "osVersion": null,
+      "device": null,
+      "status": "pending",
+      "verifiedOn": null,
+      "evidence": null
+    }
+  ],
+  "tier2": [
+    {
+      "id": "apple-capability-gated-relay",
+      "browser": "Apple-supported non-Safari flow",
+      "os": "Apple-supported platform",
+      "requirement": "PaymentRequest.canMakePayment reports capability",
+      "browserVersion": null,
+      "osVersion": null,
+      "device": null,
+      "status": "pending",
+      "verifiedOn": null,
+      "evidence": null
+    }
+  ]
+}
