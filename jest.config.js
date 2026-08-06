@@ -5,12 +5,22 @@ module.exports = {
 
   // Coverage settings
   collectCoverageFrom: [
-    "src/**/*.js",
+    "src/**/*.{js,ts}",
+    "!src/browser-global.ts",
+    "!src/index.ts",
+    "!src/core/contracts.ts",
     "!src/**/*.test.js",
     "!src/**/*.spec.js",
   ],
-  coverageDirectory: "coverage",
-  coverageReporters: ["text", "lcov", "html", "json-summary"],
+  coverageReporters: ["text"],
+  coverageThreshold: {
+    global: {
+      statements: 81,
+      branches: 75,
+      functions: 84,
+      lines: 83,
+    },
+  },
 
   // Test file patterns
   testMatch: ["<rootDir>/test/**/*.test.js", "<rootDir>/test/**/*.spec.js"],
@@ -19,7 +29,21 @@ module.exports = {
   setupFilesAfterEnv: ["<rootDir>/test/setup.js"],
 
   // Module resolution
-  moduleFileExtensions: ["js", "json"],
+  moduleFileExtensions: ["ts", "js", "json"],
+  moduleNameMapper: {
+    "^(\\.{1,2}/.*)\\.js$": "$1",
+  },
+  transform: {
+    "^.+\\.tsx?$": [
+      "babel-jest",
+      {
+        presets: [
+          ["@babel/preset-env", { targets: { node: "current" } }],
+          "@babel/preset-typescript",
+        ],
+      },
+    ],
+  },
 
   // Global settings
   globals: {

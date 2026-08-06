@@ -1,12 +1,12 @@
 # Dependencies
 node_modules/
 
-# Build outputs
-dist/
-
 # Claude Code local config
 .claude/
 CLAUDE.md
+
+# Internal upgrade artifacts are maintained outside this repository
+/architecture/
 
 # Environment files
 .env

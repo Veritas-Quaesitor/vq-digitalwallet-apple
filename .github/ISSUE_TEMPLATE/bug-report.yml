@@ -1,0 +1,82 @@
+name: SDK defect
+description: Report a reproducible, non-sensitive SDK problem.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include Apple payment data, merchant sessions, certificates, keys, authorization headers, cookies, customer data, or full backend payloads. Use private vulnerability reporting for security issues.
+  - type: input
+    id: sdk-version
+    attributes:
+      label: SDK version
+      description: Exact SDK version shown in the hosted script banner.
+      placeholder: 2.0.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: package-entry
+    attributes:
+      label: Integration surface
+      options:
+        - GitHub Pages browser script
+        - Local development build
+    validations:
+      required: true
+  - type: input
+    id: safe-error
+    attributes:
+      label: Safe error identifiers
+      description: Semantic code and sdkRequestId if present. Do not include the error cause or payment data.
+      placeholder: MERCHANT_VALIDATION_FAILED; sdkRequestId=...
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and device
+      placeholder: Safari x.y, macOS/iOS x.y, device model or approved service
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Lifecycle stage
+      options:
+        - Script loading
+        - Availability or capability check
+        - Apple Pay JS loading or CSP
+        - Button rendering or interaction
+        - Merchant validation
+        - Payment sheet
+        - Payment completion
+        - Abort, timeout, or destroy
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal sanitized reproduction
+      description: Include configuration shape and steps, replacing merchant/customer values with inert examples.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: validation-status
+    attributes:
+      label: Merchant-validation status and timing
+      description: HTTP status/duration only, if relevant. Do not include headers, URLs with secrets, or response bodies.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: I removed payment data, merchant sessions, credentials, certificates, keys, customer information, and sensitive backend material.
+          required: true
+        - label: I checked the README and security policy.
+          required: true
