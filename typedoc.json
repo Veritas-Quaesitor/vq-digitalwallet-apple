@@ -1,0 +1,13 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/browser-global.ts"],
+  "out": "docs/api",
+  "name": "VQ Apple Pay Web SDK API",
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "hideGenerator": true,
+  "gitRevision": "main",
+  "cleanOutputDir": true,
+  "highlightLanguages": ["typescript", "javascript", "json", "html"]
+}

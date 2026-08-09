@@ -5,7 +5,7 @@ async function flushPromises() {
   await Promise.resolve();
 }
 
-describe("optional v2 Apple Pay button helper", () => {
+describe("optional Apple Pay button helper", () => {
   test("mounts, updates, disables, and unmounts one exact listener", async () => {
     const container = { appendChild: jest.fn(), ownerDocument: document };
     const firstClick = jest.fn();

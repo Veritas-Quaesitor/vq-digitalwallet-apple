@@ -5,7 +5,7 @@ import type {
 } from "../core/contracts.js";
 import { VqWalletError } from "../core/errors.js";
 
-export interface V2PaymentRequestConfiguration {
+export interface BrowserPaymentRequestConfiguration {
   readonly methodData: readonly unknown[];
   readonly details: Readonly<Record<string, unknown>>;
   readonly options: Readonly<Record<string, unknown>>;
@@ -24,11 +24,11 @@ const PROTECTED_DETAIL_FIELDS = new Set([
   "shippingOptions",
 ]);
 
-export function buildV2PaymentRequest(
+export function buildPaymentRequestConfiguration(
   config: ResolvedVqApplePayConfig,
   payment: NormalizedApplePayPaymentRequest,
   sdkRequestId: string,
-): V2PaymentRequestConfiguration {
+): BrowserPaymentRequestConfiguration {
   const extension = resolveExtension(config, payment, sdkRequestId);
   const amount = payment.amount;
   const methodData = Object.freeze([
@@ -68,9 +68,9 @@ export function buildV2PaymentRequest(
   return Object.freeze({ methodData, details, options });
 }
 
-export function buildV2AvailabilityRequest(
+export function buildAvailabilityRequestConfiguration(
   config: ResolvedVqApplePayConfig,
-): V2PaymentRequestConfiguration {
+): BrowserPaymentRequestConfiguration {
   const payment: NormalizedApplePayPaymentRequest = {
     merchantTransactionId: "availability-check",
     amount: Object.freeze({ value: "0.01", currency: config.defaults.currency }),
@@ -91,7 +91,7 @@ export function buildV2AvailabilityRequest(
 function buildRequestWithoutExtension(
   config: ResolvedVqApplePayConfig,
   payment: NormalizedApplePayPaymentRequest,
-): V2PaymentRequestConfiguration {
+): BrowserPaymentRequestConfiguration {
   const amount = payment.amount;
   return Object.freeze({
     methodData: Object.freeze([

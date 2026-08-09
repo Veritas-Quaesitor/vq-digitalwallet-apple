@@ -44,4 +44,34 @@ describe("Apple Pay JS browser loader", () => {
 
     expect(document.head.appendChild).not.toHaveBeenCalled();
   });
+
+  test("reports a script load failure and allows a retry", async () => {
+    document.head.appendChild.mockImplementationOnce((script) => {
+      process.nextTick(() => script.onerror?.());
+      return script;
+    });
+
+    await expect(new BrowserApplePaySdkLoader().load()).rejects.toThrow(
+      "Apple Pay JS failed to load",
+    );
+
+    await expect(new BrowserApplePaySdkLoader().load()).resolves.toBeUndefined();
+    expect(document.head.appendChild).toHaveBeenCalledTimes(2);
+  });
+
+  test("reports a script load timeout and allows a retry", async () => {
+    let expire;
+    global.setTimeout.mockImplementationOnce((callback) => {
+      expire = callback;
+      return 1;
+    });
+    document.head.appendChild.mockImplementationOnce((script) => script);
+
+    const first = new BrowserApplePaySdkLoader(25).load();
+    expire();
+    await expect(first).rejects.toThrow("Apple Pay JS loading timed out");
+
+    await expect(new BrowserApplePaySdkLoader().load()).resolves.toBeUndefined();
+    expect(document.head.appendChild).toHaveBeenCalledTimes(2);
+  });
 });

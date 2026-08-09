@@ -1,13 +1,13 @@
 import {
-  missingV2Capabilities,
-  readV2Environment,
-  type V2Environment,
-  type V2PaymentRequest,
-  type V2PaymentResponse,
+  missingBrowserCapabilities,
+  readBrowserEnvironment,
+  type BrowserEnvironment,
+  type BrowserPaymentRequest,
+  type BrowserPaymentResponse,
 } from "../browser/environment.js";
 import {
   normalizePaymentRequest,
-  resolveV2Config,
+  resolveConfig,
 } from "../core/config.js";
 import type {
   ApplePayAvailability,
@@ -25,10 +25,10 @@ import { createSdkRequestId } from "../core/ids.js";
 import { emitEvent, resolveClock, safeLog } from "../observability/runtime.js";
 import { completeMerchantValidation } from "../transport/merchant-validation.js";
 import {
-  buildV2AvailabilityRequest,
-  buildV2PaymentRequest,
+  buildAvailabilityRequestConfiguration,
+  buildPaymentRequestConfiguration,
 } from "./request-builder.js";
-import { mapV2PaymentResponse } from "./response-mapper.js";
+import { mapPaymentResponse } from "./response-mapper.js";
 
 type AbortReason = "caller" | "timeout" | "destroy";
 
@@ -39,7 +39,7 @@ interface ActivePayment {
   readonly fail: (error: VqWalletError) => void;
   readonly done: Promise<void>;
   readonly finish: () => void;
-  request: V2PaymentRequest | null;
+  request: BrowserPaymentRequest | null;
   timeoutId: ReturnType<typeof setTimeout> | null;
   abortReason: AbortReason | null;
   callerSignal?: AbortSignal;
@@ -56,7 +56,7 @@ export class VqApplePayClientImpl implements VqApplePayClient {
   private activePayment: ActivePayment | null = null;
 
   constructor(config: VqApplePayConfig) {
-    this.config = resolveV2Config(config);
+    this.config = resolveConfig(config);
   }
 
   checkAvailability(): Promise<ApplePayAvailability> {
@@ -75,7 +75,7 @@ export class VqApplePayClientImpl implements VqApplePayClient {
       if (this.state !== "paying" && this.state !== "destroyed") {
         this.state = result.status === "available" ? "ready" : "unavailable";
       }
-      const environment = readV2Environment();
+      const environment = readBrowserEnvironment();
       const clock = resolveClock(this.config, environment);
       emitEvent(this.config, clock, {
         type: "availability.checked",
@@ -101,8 +101,8 @@ export class VqApplePayClientImpl implements VqApplePayClient {
     }
 
     const request = normalizePaymentRequest(requestInput, this.config);
-    const environment = readV2Environment();
-    const missing = missingV2Capabilities(environment, {
+    const environment = readBrowserEnvironment();
+    const missing = missingBrowserCapabilities(environment, {
       paymentRequest: !this.config.platform.paymentRequestFactory,
       fetch: !this.config.merchantValidation.validator &&
         !this.config.merchantValidation.fetch,
@@ -133,11 +133,11 @@ export class VqApplePayClientImpl implements VqApplePayClient {
       sdkRequestId,
       merchantTransactionId: request.merchantTransactionId,
     });
-    let response: V2PaymentResponse | null = null;
+    let response: BrowserPaymentResponse | null = null;
     let responseCompletionAttempted = false;
 
     try {
-      const configuration = buildV2PaymentRequest(
+      const configuration = buildPaymentRequestConfiguration(
         this.config,
         request,
         sdkRequestId,
@@ -175,7 +175,7 @@ export class VqApplePayClientImpl implements VqApplePayClient {
       );
 
       response = await Promise.race([active.request.show(), active.failure]);
-      const result = mapV2PaymentResponse(
+      const result = mapPaymentResponse(
         response,
         request,
         sdkRequestId,
@@ -233,28 +233,30 @@ export class VqApplePayClientImpl implements VqApplePayClient {
     }
     this.availability = null;
     this.availabilityPromise = null;
-    const environment = readV2Environment();
+    const environment = readBrowserEnvironment();
     emitEvent(this.config, resolveClock(this.config, environment), {
       type: "client.destroyed",
     });
   }
 
   private async performAvailabilityCheck(): Promise<ApplePayAvailability> {
-    const environment = readV2Environment();
-    const missing = missingV2Capabilities(environment, {
-      paymentRequest: !this.config.platform.paymentRequestFactory,
-      fetch: false,
-      secureRandom: false,
-    });
-    if (missing.length > 0) {
-      return Object.freeze({ status: "unsupported", missing });
-    }
-
     try {
       if (this.config.platform.loader) {
         await this.config.platform.loader.load();
       }
-      const configuration = buildV2AvailabilityRequest(this.config);
+      // Apple Pay JS can install or replace the browser's PaymentRequest
+      // implementation. Read the environment only after the loader settles so
+      // the capability check uses Apple's current implementation, as v1 did.
+      const environment = readBrowserEnvironment();
+      const missing = missingBrowserCapabilities(environment, {
+        paymentRequest: !this.config.platform.paymentRequestFactory,
+        fetch: false,
+        secureRandom: false,
+      });
+      if (missing.length > 0) {
+        return Object.freeze({ status: "unsupported", missing });
+      }
+      const configuration = buildAvailabilityRequestConfiguration(this.config);
       const request = this.createPaymentRequest(environment, configuration);
       const capability = await request.canMakePayment();
       return capability
@@ -277,7 +279,7 @@ export class VqApplePayClientImpl implements VqApplePayClient {
   }
 
   private createActivePayment(
-    environment: V2Environment,
+    environment: BrowserEnvironment,
     sdkRequestId: string,
   ): ActivePayment {
     let rejectFailure!: (error: VqWalletError) => void;
@@ -339,7 +341,7 @@ export class VqApplePayClientImpl implements VqApplePayClient {
     active.finish();
   }
 
-  private createRequestId(environment: V2Environment): string {
+  private createRequestId(environment: BrowserEnvironment): string {
     let value: string;
     try {
       value = this.config.platform.requestIdFactory
@@ -369,15 +371,15 @@ export class VqApplePayClientImpl implements VqApplePayClient {
   }
 
   private createPaymentRequest(
-    environment: V2Environment,
-    configuration: ReturnType<typeof buildV2PaymentRequest>,
-  ): V2PaymentRequest {
+    environment: BrowserEnvironment,
+    configuration: ReturnType<typeof buildPaymentRequestConfiguration>,
+  ): BrowserPaymentRequest {
     if (this.config.platform.paymentRequestFactory) {
       return this.config.platform.paymentRequestFactory(
         configuration.methodData,
         configuration.details,
         configuration.options,
-      ) as V2PaymentRequest;
+      ) as BrowserPaymentRequest;
     }
     const PaymentRequest = environment.PaymentRequest!;
     return new PaymentRequest(

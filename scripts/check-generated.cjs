@@ -5,13 +5,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const artifact = "docs/vq-apple-pay.js";
+const generatedPaths = ["docs/vq-apple-pay.js", "docs/api"];
 
-if (!fs.existsSync(path.join(root, artifact))) {
-  throw new Error(`Missing generated browser SDK: ${artifact}`);
+for (const generatedPath of generatedPaths) {
+  if (!fs.existsSync(path.join(root, generatedPath))) {
+    throw new Error(`Missing generated output: ${generatedPath}`);
+  }
 }
-execFileSync("git", ["diff", "--exit-code", "--", artifact], {
+execFileSync("git", ["diff", "--exit-code", "--", ...generatedPaths], {
   cwd: root,
   stdio: "inherit",
 });
-process.stdout.write("Committed GitHub Pages SDK is current.\n");
+process.stdout.write("Committed GitHub Pages SDK and API documentation are current.\n");

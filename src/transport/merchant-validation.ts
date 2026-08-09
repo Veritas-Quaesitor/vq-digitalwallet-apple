@@ -1,4 +1,4 @@
-import type { V2Environment } from "../browser/environment.js";
+import type { BrowserEnvironment } from "../browser/environment.js";
 import type {
   ApplePayClock,
   MerchantValidationContext,
@@ -51,7 +51,7 @@ export class FetchMerchantValidator implements MerchantValidator {
 
 export function createConfiguredMerchantValidator(
   config: ResolvedVqApplePayConfig,
-  environment: V2Environment,
+  environment: BrowserEnvironment,
 ): MerchantValidator {
   if (config.merchantValidation.validator) {
     return config.merchantValidation.validator;
@@ -76,7 +76,7 @@ export function completeMerchantValidation(
   eventValue: unknown,
   config: ResolvedVqApplePayConfig,
   sdkRequestId: string,
-  environment: V2Environment,
+  environment: BrowserEnvironment,
   paymentSignal: AbortSignal,
   clock: ApplePayClock,
 ): Promise<void> {
@@ -134,7 +134,7 @@ function buildValidationContext(
   validationURL: string,
   config: ResolvedVqApplePayConfig,
   sdkRequestId: string,
-  environment: V2Environment,
+  environment: BrowserEnvironment,
 ): MerchantValidationContext {
   if (!environment.URL || !environment.location) {
     throw validationError(

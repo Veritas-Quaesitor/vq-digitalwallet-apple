@@ -4,10 +4,10 @@ const {
 } = require("../src/index.ts");
 const {
   normalizePaymentRequest,
-  resolveV2Config,
+  resolveConfig,
 } = require("../src/core/config.ts");
 const {
-  buildV2PaymentRequest,
+  buildPaymentRequestConfiguration,
 } = require("../src/apple-pay/request-builder.ts");
 
 function endpointConfig(overrides = {}) {
@@ -52,14 +52,14 @@ function deterministicClock() {
   };
 }
 
-describe("Phase 4 controlled extension points", () => {
+describe("controlled Apple Pay extension points", () => {
   beforeEach(() => {
     global.setTimeout.mockImplementation(() => 1);
     global.clearTimeout.mockImplementation(() => undefined);
   });
 
   test("maps configurable policies, Apple fields, contacts, shipping, and display items", () => {
-    const resolved = resolveV2Config(endpointConfig({
+    const resolved = resolveConfig(endpointConfig({
       defaults: {
         countryCode: "US",
         currency: "USD",
@@ -93,7 +93,7 @@ describe("Phase 4 controlled extension points", () => {
       ],
       preferences: { requestPayerEmail: true },
     }), resolved);
-    const built = buildV2PaymentRequest(resolved, normalized, "sdk-1");
+    const built = buildPaymentRequestConfiguration(resolved, normalized, "sdk-1");
     const appleData = built.methodData[0].data;
 
     expect(appleData).toMatchObject({
@@ -121,7 +121,7 @@ describe("Phase 4 controlled extension points", () => {
   });
 
   test("enforces configured country/currency policy without mutating the request", () => {
-    const resolved = resolveV2Config(endpointConfig());
+    const resolved = resolveConfig(endpointConfig());
     const request = payment({ countryCode: "US" });
     const snapshot = JSON.parse(JSON.stringify(request));
 
@@ -134,11 +134,11 @@ describe("Phase 4 controlled extension points", () => {
   test("allows copied JSON request extensions but protects protocol fields", () => {
     const extensionValue = { recurringPaymentRequest: { managementURL: "https://example.com" } };
     const extension = jest.fn(() => ({ methodData: extensionValue }));
-    const resolved = resolveV2Config(endpointConfig({
+    const resolved = resolveConfig(endpointConfig({
       paymentRequest: { extension },
     }));
     const normalized = normalizePaymentRequest(payment(), resolved);
-    const built = buildV2PaymentRequest(resolved, normalized, "sdk-custom");
+    const built = buildPaymentRequestConfiguration(resolved, normalized, "sdk-custom");
 
     expect(extension).toHaveBeenCalledWith(Object.freeze({
       merchantTransactionId: "ORDER-123",
@@ -153,12 +153,12 @@ describe("Phase 4 controlled extension points", () => {
     expect(built.methodData[0].data.recurringPaymentRequest.managementURL)
       .toBe("https://example.com");
 
-    const protectedConfig = resolveV2Config(endpointConfig({
+    const protectedConfig = resolveConfig(endpointConfig({
       paymentRequest: {
         extension: () => ({ methodData: { merchantIdentifier: "attacker" } }),
       },
     }));
-    expect(() => buildV2PaymentRequest(
+    expect(() => buildPaymentRequestConfiguration(
       protectedConfig,
       normalizePaymentRequest(payment(), protectedConfig),
       "sdk-2",
@@ -166,10 +166,10 @@ describe("Phase 4 controlled extension points", () => {
   });
 
   test("rejects unknown configuration and request fields", () => {
-    expect(() => resolveV2Config(endpointConfig({ merhcant: {} }))).toThrow(
+    expect(() => resolveConfig(endpointConfig({ merhcant: {} }))).toThrow(
       /unknown field.*merhcant/i,
     );
-    const resolved = resolveV2Config(endpointConfig());
+    const resolved = resolveConfig(endpointConfig());
     expect(() => normalizePaymentRequest({ ...payment(), amuont: "typo" }, resolved))
       .toThrow(/unknown field.*amuont/i);
   });
@@ -271,10 +271,10 @@ describe("Phase 4 controlled extension points", () => {
   });
 
   test("accepts same-origin and cross-origin endpoint topologies", () => {
-    const local = resolveV2Config(endpointConfig({
+    const local = resolveConfig(endpointConfig({
       merchantValidation: { endpoint: "/api/apple-pay/validate" },
     }));
-    const crossOrigin = resolveV2Config(endpointConfig({
+    const crossOrigin = resolveConfig(endpointConfig({
       merchantValidation: {
         endpoint: "https://payments.example/validate",
         credentials: "include",
@@ -286,7 +286,7 @@ describe("Phase 4 controlled extension points", () => {
       endpoint: "https://payments.example/validate",
       credentials: "include",
     });
-    expect(() => resolveV2Config(endpointConfig({
+    expect(() => resolveConfig(endpointConfig({
       merchantValidation: { endpoint: "//evil.example/validate" },
     }))).toThrow(/root-relative path or HTTPS URL/i);
   });
@@ -391,7 +391,7 @@ describe("Phase 4 controlled extension points", () => {
     ]);
     expect(events.every((event) => event.timestamp === "2026-08-06T10:00:00.000Z"))
       .toBe(true);
-    expect(events.every((event) => event.sdkVersion === "2.0.0")).toBe(true);
+    expect(events.every((event) => event.sdkVersion === "2.0.1")).toBe(true);
     expect(JSON.stringify(events)).not.toContain("never-in-events");
   });
 

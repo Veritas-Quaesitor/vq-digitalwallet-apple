@@ -1,8 +1,8 @@
 {
   "name": "vq-digitalwallet-apple",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
-  "description": "A secure, configurable Apple Pay Web SDK distributed as one GitHub-hosted browser script.",
+  "description": "A secure, configurable Apple Pay Web SDK distributed as one self-hostable browser script.",
   "scripts": {
     "build": "rollup -c",
     "build:dev": "rollup -c --environment BUILD:development",
@@ -14,11 +14,13 @@
     "check:types": "tsc -p tsconfig.json",
     "check:source": "node scripts/check-source.cjs",
     "check:build": "node scripts/check-browser-build.cjs",
-    "check:generated": "npm run build && node scripts/check-generated.cjs",
+    "check:docs": "npm run docs && node scripts/check-api-docs.cjs",
+    "check:generated": "npm run build && npm run docs && node scripts/check-generated.cjs",
     "lint": "eslint src/ --ext .ts",
     "lint:fix": "eslint src/ --ext .ts --fix",
-    "docs:serve": "http-server docs -p 8080 -o",
-    "verify": "npm run check:source && npm run lint && npm run check:types && npm run test:coverage && npm run build && npm run check:build"
+    "docs": "typedoc",
+    "docs:serve": "npm run docs && http-server docs -p 8080 -o /api/",
+    "verify": "npm run check:source && npm run lint && npm run check:types && npm run build && npm run check:build && npm run test:coverage && npm run check:docs"
   },
   "repository": {
     "type": "git",
@@ -28,7 +30,13 @@
   "bugs": {
     "url": "https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/issues"
   },
-  "keywords": ["apple-pay", "digital-wallet", "payment-request", "browser-sdk", "iife"],
+  "keywords": [
+    "apple-pay",
+    "digital-wallet",
+    "payment-request",
+    "browser-sdk",
+    "iife"
+  ],
   "author": "Veritas Quaesitor",
   "license": "MIT",
   "devDependencies": {
@@ -45,12 +53,19 @@
     "http-server": "^14.1.1",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
+    "parse5": "^7.3.0",
     "rollup": "^4.53.3",
+    "typedoc": "^0.28.14",
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=20.19.0",
+    "node": ">=22.0.0",
     "npm": ">=10.0.0"
   },
-  "browserslist": ["> 1%", "last 2 versions", "not dead", "not ie 11"]
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ]
 }
