@@ -27,7 +27,7 @@ const DEFAULT_PREFERENCES: Required<ApplePayRequestPreferences> = {
   shippingType: "shipping",
 };
 
-export function resolveV2Config(
+export function resolveConfig(
   input: VqApplePayConfig,
 ): ResolvedVqApplePayConfig {
   if (!input || typeof input !== "object") {

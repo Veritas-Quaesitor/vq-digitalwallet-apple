@@ -1,4 +1,4 @@
-export interface V2PaymentResponse {
+export interface BrowserPaymentResponse {
   readonly details: unknown;
   readonly payerName?: string | null;
   readonly payerEmail?: string | null;
@@ -7,24 +7,24 @@ export interface V2PaymentResponse {
   complete(result: "success" | "fail" | "unknown"): Promise<void>;
 }
 
-export interface V2PaymentRequest {
+export interface BrowserPaymentRequest {
   canMakePayment(): Promise<boolean | Record<string, unknown>>;
-  show(): Promise<V2PaymentResponse>;
+  show(): Promise<BrowserPaymentResponse>;
   abort?(): Promise<void> | void;
   addEventListener(type: string, listener: (event: unknown) => void): void;
   removeEventListener?(type: string, listener: (event: unknown) => void): void;
 }
 
-export interface V2PaymentRequestConstructor {
+export interface BrowserPaymentRequestConstructor {
   new(
     methodData: readonly unknown[],
     details: Readonly<Record<string, unknown>>,
     options?: Readonly<Record<string, unknown>>,
-  ): V2PaymentRequest;
+  ): BrowserPaymentRequest;
 }
 
-export interface V2Environment {
-  readonly PaymentRequest?: V2PaymentRequestConstructor;
+export interface BrowserEnvironment {
+  readonly PaymentRequest?: BrowserPaymentRequestConstructor;
   readonly AbortController?: typeof AbortController;
   readonly fetch?: typeof fetch;
   readonly crypto?: Pick<Crypto, "randomUUID" | "getRandomValues">;
@@ -35,9 +35,9 @@ export interface V2Environment {
   readonly clearTimeout: typeof clearTimeout;
 }
 
-export function readV2Environment(): V2Environment {
+export function readBrowserEnvironment(): BrowserEnvironment {
   const scope = globalThis as typeof globalThis & {
-    PaymentRequest?: V2PaymentRequestConstructor;
+    PaymentRequest?: BrowserPaymentRequestConstructor;
     location?: Location;
   };
 
@@ -54,15 +54,15 @@ export function readV2Environment(): V2Environment {
   };
 }
 
-export interface V2CapabilityRequirements {
+export interface CapabilityRequirements {
   readonly paymentRequest?: boolean;
   readonly fetch?: boolean;
   readonly secureRandom?: boolean;
 }
 
-export function missingV2Capabilities(
-  environment: V2Environment,
-  requirements: V2CapabilityRequirements = {},
+export function missingBrowserCapabilities(
+  environment: BrowserEnvironment,
+  requirements: CapabilityRequirements = {},
 ): readonly string[] {
   const missing: string[] = [];
   if (requirements.paymentRequest !== false && !environment.PaymentRequest) {

@@ -12,13 +12,16 @@ module.exports = {
     "!src/**/*.test.js",
     "!src/**/*.spec.js",
   ],
-  coverageReporters: ["text"],
+  coverageDirectory: "coverage",
+  coverageReporters: ["text", "lcov", "html", "json-summary"],
+  // Retains a small margin below the measured Phase 2 baseline
+  // (86.45/81.83/96.33/87.12) while preventing silent regression.
   coverageThreshold: {
     global: {
-      statements: 81,
-      branches: 75,
-      functions: 84,
-      lines: 83,
+      statements: 84,
+      branches: 79,
+      functions: 94,
+      lines: 85,
     },
   },
 

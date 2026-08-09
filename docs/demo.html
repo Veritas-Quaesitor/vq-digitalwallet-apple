@@ -1,614 +1,562 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VQ Digital Wallet — Apple Pay SDK Demo</title>
-  <script src="vq-apple-pay.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VQ Digital Wallet – Apple Pay SDK Demo</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+        integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU"
+        crossorigin="anonymous">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:           #000;
-      --surface:      #1c1c1e;
-      --surface2:     #2c2c2e;
-      --border:       #3a3a3c;
-      --text:         #f5f5f7;
-      --text2:        #86868b;
-      --accent:       #0071e3;
-      --code-bg:      #161617;
-      --success:      #30d158;
-      --font:         -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      --font-mono:    'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 17px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-
-    /* ── Hero ─────────────────────────────────────────────── */
-    .hero {
-      padding: 80px 0 64px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-emoji { font-size: 64px; margin-bottom: 16px; line-height: 1; }
-    .hero h1 {
-      font-size: clamp(34px, 5vw, 54px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-    .hero h1 .dim { color: var(--text2); font-weight: 400; }
-    .hero .tagline {
-      font-size: 19px;
-      color: var(--text2);
-      max-width: 580px;
-      margin: 0 auto 32px;
-    }
-    .badges { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .badge {
-      display: inline-flex;
-      border-radius: 6px;
-      overflow: hidden;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1;
-      border: 1px solid var(--border);
-      transition: opacity 0.15s;
-    }
-    .badge:hover { opacity: 0.8; }
-    .badge-label { background: var(--surface2); color: var(--text2); padding: 6px 10px; }
-    .badge-value { background: var(--surface);  color: var(--text);  padding: 6px 10px; }
-
-    /* ── Sections ─────────────────────────────────────────── */
-    .section     { padding: 72px 0; }
-    .section.alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-
-    h2 {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 8px;
-    }
-    h3 { font-size: 22px; font-weight: 600; margin: 52px 0 8px; }
-    .sub { color: var(--text2); margin-bottom: 36px; font-size: 17px; }
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.85em;
-      background: var(--surface2);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    /* ── Button showcase ──────────────────────────────────── */
-    .style-row {
+    .demo-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: var(--pico-spacing);
     }
-    .style-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .style-card-label {
-      background: var(--surface);
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text2);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: 1px solid var(--border);
-    }
-    .style-card-demo {
-      padding: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100px;
-    }
-    .bg-dark    { background: #1c1c1e; }
-    .bg-light   { background: #f5f5f7; }
-    .bg-outline { background: #e5e5ea; }
-
-    apple-pay-button {
-      --apple-pay-button-width: 180px;
-      --apple-pay-button-height: 46px;
-      --apple-pay-button-border-radius: 8px;
+    @media (min-width: 768px) {
+      .demo-grid { grid-template-columns: 1fr 1fr; }
+      #section-options, #section-runtime { grid-column: 1 / -1; }
     }
 
-    .types-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-      gap: 12px;
-    }
-    .type-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+    #sandbox-banner {
+      background-color: #fff8e1;
+      border: 1px solid #ffc107;
+      border-radius: var(--pico-border-radius);
+      padding: var(--pico-spacing);
+      margin-block: var(--pico-spacing);
       text-align: center;
     }
-    .type-item apple-pay-button {
-      --apple-pay-button-width: 136px;
-      --apple-pay-button-height: 36px;
-      --apple-pay-button-border-radius: 6px;
-    }
-    .type-label {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--text2);
-      font-family: var(--font-mono);
-    }
+    #sandbox-banner strong { display: block; margin-bottom: 0.25rem; }
+    #sandbox-banner p { margin: 0; font-size: 0.875rem; color: #5d4037; }
 
-    .callout {
-      margin-top: 24px;
-      padding: 14px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      color: var(--text2);
-      line-height: 1.6;
-    }
-    .callout strong { color: var(--text); }
+    #init-status { margin-top: 0.75rem; min-height: 2.5rem; font-weight: 500; }
+    .s-ready   { color: #2e7d32; }
+    .s-error   { color: #c62828; }
+    .s-warning { color: #e65100; }
+    .s-info    { color: #1565c0; }
 
-    /* ── Prerequisites ────────────────────────────────────── */
-    .prereq-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-      gap: 16px;
+    #event-log {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      padding: 0.25rem 0;
     }
-    .prereq-item {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 24px;
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .prereq-icon { font-size: 28px; flex-shrink: 0; line-height: 1; margin-top: 2px; }
-    .prereq-item h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .prereq-item p  { font-size: 14px; color: var(--text2); line-height: 1.6; }
-    .prereq-item a  { color: var(--accent); text-decoration: none; }
-    .prereq-item a:hover { text-decoration: underline; }
-
-    /* ── Code block ───────────────────────────────────────── */
-    .code-wrap {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .code-lang { font-size: 13px; font-weight: 600; color: var(--text2); }
-    .copy-btn {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      cursor: pointer;
-      font-family: var(--font);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 5px 12px;
-      transition: background 0.15s;
-    }
-    .copy-btn:hover  { background: var(--border); }
-    .copy-btn.copied { color: var(--success); border-color: var(--success); }
-    pre {
+    #event-log p {
       margin: 0;
-      padding: 24px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      line-height: 1.75;
-      color: #e2e2e2;
+      padding: 0.15rem 0;
+      border-bottom: 1px solid var(--pico-muted-border-color);
     }
-    .kw   { color: #ff7ab2; }
-    .str  { color: #ff8170; }
-    .cmt  { color: #6c7986; font-style: italic; }
-    .fn   { color: #78c2ff; }
-    .prop { color: #dabaff; }
-    .bool { color: #ff7ab2; }
-    .num  { color: #d9c97c; }
+    #event-log p:last-child { border-bottom: none; }
+    #event-log p[data-type="success"] { color: #2e7d32; }
+    #event-log p[data-type="error"] { color: #c62828; }
+    #event-log p[data-type="warning"] { color: #e65100; }
 
-    /* ── Validation flow ──────────────────────────────────── */
-    .flow { display: flex; flex-direction: column; max-width: 660px; margin: 0 auto; }
-    .flow-step { display: flex; gap: 20px; position: relative; }
-    .flow-step:not(:last-child) .flow-connector {
-      position: absolute;
-      left: 19px;
-      top: 42px;
-      bottom: -8px;
-      width: 2px;
-      background: var(--border);
+    #response-display {
+      min-height: 7rem;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.75rem;
+      margin: 0;
     }
-    .flow-num {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--surface2);
-      border: 2px solid var(--border);
+
+    #apple-pay-button-container {
+      min-height: 56px;
+      margin-block: 0.75rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 2px;
-      position: relative;
-      z-index: 1;
     }
-    .flow-body  { padding: 4px 0 36px; }
-    .flow-body h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .flow-body p  { font-size: 14px; color: var(--text2); line-height: 1.6; }
-    .actor {
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1rem;
+    }
+    .option-grid label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      font-weight: normal;
+    }
+
+    .inline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .btn-row button { flex: 1 1 10rem; margin: 0; }
+
+    .runtime-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 768px) {
+      .runtime-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .version-badge {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 2px 8px;
-      border-radius: 4px;
-      margin-bottom: 6px;
-    }
-    .a-browser { background: rgba(0,113,227,0.15); color: #0a84ff; }
-    .a-sdk     { background: rgba(48,209,88,0.15);  color: #30d158; }
-    .a-server  { background: rgba(255,159,10,0.15); color: #ff9f0a; }
-    .a-apple   { background: rgba(255,55,95,0.15);  color: #ff375f; }
-
-    /* ── Footer ───────────────────────────────────────────── */
-    footer { border-top: 1px solid var(--border); padding: 40px 0; text-align: center; }
-    .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
-    .footer-links a { color: var(--accent); text-decoration: none; font-size: 15px; font-weight: 500; }
-    .footer-links a:hover { text-decoration: underline; }
-    footer p { color: var(--text2); font-size: 14px; }
-    footer a { color: var(--text2); }
-
-    /* ── Responsive ───────────────────────────────────────── */
-    @media (max-width: 680px) {
-      .style-row    { grid-template-columns: 1fr; }
-      .prereq-grid  { grid-template-columns: 1fr; }
+      background: var(--pico-primary);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 1rem;
+      font-family: monospace;
+      vertical-align: middle;
     }
   </style>
 </head>
 <body>
-
-<!-- ═══════════════════════════════════════════════════════════ HERO -->
-<header class="hero">
-  <div class="container">
-    <div class="hero-emoji">🍎</div>
-    <h1>VQ Digital Wallet<br><span class="dim">Apple Pay SDK</span></h1>
-    <p class="tagline">One GitHub-hosted browser script with a secure, configurable Apple Pay API.</p>
-    <div class="badges">
-      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple" class="badge">
-        <span class="badge-label">GitHub</span>
-        <span class="badge-value">vq-digitalwallet-apple</span>
-      </a>
-      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple#readme" class="badge">
-        <span class="badge-label">Docs</span>
-        <span class="badge-value">v2 README and API guide</span>
-      </a>
-      <a href="vq-apple-pay.js" class="badge">
-        <span class="badge-label">SDK</span>
-        <span class="badge-value">vq-apple-pay.js</span>
-      </a>
+  <header class="container">
+    <hgroup>
+      <h1>VQ Digital Wallet</h1>
+      <p>Apple Pay SDK v<span data-sdk-version>2.0.1</span> — Interactive Demo &amp; Evaluator Sandbox</p>
+    </hgroup>
+    <div id="sandbox-banner" role="alert">
+      <strong>Apple Pay SDK Evaluator</strong>
+      <p>
+        This page uses the real SDK and Apple-controlled payment flow. A registered Apple Merchant ID,
+        Apple-verified HTTPS domain, and working merchant-validation endpoint are required for the
+        payment sheet or scan-with-iPhone QR flow.
+      </p>
     </div>
-  </div>
-</header>
+  </header>
 
-<!-- ═══════════════════════════════════════════════════════════ BUTTON SHOWCASE -->
-<section class="section">
-  <div class="container">
-    <h2>Button Styles</h2>
-    <p class="sub">Three style variants, rendered using Apple's native <code>&lt;apple-pay-button&gt;</code> web component.</p>
+  <main class="container">
+    <div class="demo-grid">
+      <article id="section-setup">
+        <header><h2>1 — SDK Setup</h2></header>
 
-    <div class="style-row">
-      <div class="style-card">
-        <div class="style-card-label">Black</div>
-        <div class="style-card-demo bg-dark">
-          <apple-pay-button buttonstyle="black" type="buy"></apple-pay-button>
+        <form id="config-form">
+          <label>
+            Merchant Identifier
+            <input id="cfg-merchant-id" value="merchant.za.co.ecentric"
+                   placeholder="merchant.com.yourcompany" maxlength="255" required>
+            <small>Your registered Apple Merchant ID.</small>
+          </label>
+          <label>
+            Display Name
+            <input id="cfg-display-name" value="Ecentric E Only"
+                   placeholder="Name shown in the Apple Pay sheet" maxlength="128" required>
+          </label>
+          <fieldset>
+            <legend>Supported Card Networks</legend>
+            <div class="option-grid">
+              <label><input type="checkbox" name="network" value="masterCard" checked> Mastercard</label>
+              <label><input type="checkbox" name="network" value="visa" checked> Visa</label>
+              <label><input type="checkbox" name="network" value="amex"> American Express</label>
+              <label><input type="checkbox" name="network" value="discover"> Discover</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Merchant Capabilities</legend>
+            <div class="option-grid">
+              <label><input type="checkbox" name="capability" value="supports3DS" checked> 3DS</label>
+              <label><input type="checkbox" name="capability" value="supportsCredit"> Credit</label>
+              <label><input type="checkbox" name="capability" value="supportsDebit"> Debit</label>
+              <label><input type="checkbox" name="capability" value="supportsEMV"> EMV</label>
+            </div>
+          </fieldset>
+
+        </form>
+
+        <div id="init-status" aria-live="polite"></div>
+        <footer>
+          <small>Configuration locks after the capability check. Reset to create a fresh client.</small>
+          &nbsp;<span class="version-badge">v<span data-sdk-version>2.0.1</span></span>
+        </footer>
+      </article>
+
+      <article id="section-payment">
+        <header><h2>2 — Payment Demo</h2></header>
+
+        <label>
+          Merchant Transaction ID
+          <input id="payment-transaction-id" value="APPLEPAY-TEST-001"
+                 maxlength="128" autocomplete="off" required>
+        </label>
+        <label>
+          Amount
+          <input type="number" id="payment-amount" value="1.59"
+                 min="0.01" max="999999.99" step="0.01" required>
+        </label>
+        <div class="inline-grid">
+          <label>
+            Currency
+            <input id="payment-currency" value="ZAR" disabled>
+          </label>
+          <label>
+            Country Code
+            <input id="payment-country" value="ZA" disabled>
+          </label>
         </div>
-      </div>
-      <div class="style-card">
-        <div class="style-card-label">White</div>
-        <div class="style-card-demo bg-light">
-          <apple-pay-button buttonstyle="white" type="buy"></apple-pay-button>
+        <label>
+          Description
+          <input id="payment-description" value="Apple Pay SDK test payment" maxlength="255">
+        </label>
+
+        <div id="apple-pay-button-container"></div>
+        <small>
+          After mounting, click Apple’s button. Apple owns the sheet or QR window; this demo does not simulate it.
+        </small>
+      </article>
+
+      <article id="section-options">
+        <header><h2>3 — Sheet and Button Options</h2></header>
+
+        <fieldset>
+          <legend>Request Payer Information</legend>
+          <div class="option-grid">
+            <label><input type="checkbox" id="cfg-payer-name" data-client-option> Name</label>
+            <label><input type="checkbox" id="cfg-payer-email" data-client-option> Email</label>
+            <label><input type="checkbox" id="cfg-payer-phone" data-client-option> Phone</label>
+            <label><input type="checkbox" id="cfg-shipping" data-client-option> Shipping address</label>
+          </div>
+        </fieldset>
+
+        <label id="shipping-type-row" hidden>
+          Shipping Type
+          <select id="cfg-shipping-type" data-client-option>
+            <option value="shipping" selected>Shipping</option>
+            <option value="delivery">Delivery</option>
+            <option value="pickup">Pickup</option>
+          </select>
+        </label>
+
+        <div class="inline-grid">
+          <label>
+            Button Style
+            <select id="cfg-button-style">
+              <option value="black" selected>Black</option>
+              <option value="white">White</option>
+              <option value="white-outline">White outline</option>
+            </select>
+          </label>
+          <label>
+            Button Type
+            <select id="cfg-button-type">
+              <option value="plain">plain</option>
+              <option value="buy" selected>buy</option>
+              <option value="pay">pay</option>
+              <option value="order">order</option>
+              <option value="checkout">checkout</option>
+              <option value="book">book</option>
+              <option value="donate">donate</option>
+              <option value="subscribe">subscribe</option>
+              <option value="reload">reload</option>
+              <option value="rent">rent</option>
+              <option value="support">support</option>
+              <option value="tip">tip</option>
+              <option value="top-up">top-up</option>
+            </select>
+          </label>
         </div>
-      </div>
-      <div class="style-card">
-        <div class="style-card-label">White Outline</div>
-        <div class="style-card-demo bg-outline">
-          <apple-pay-button buttonstyle="white-outline" type="buy"></apple-pay-button>
+        <label>
+          Button Locale
+          <input id="cfg-button-locale" value="en-ZA" maxlength="35">
+        </label>
+
+        <div class="btn-row">
+          <button id="btn-init" type="submit" form="config-form">Check Availability</button>
+          <button id="btn-mount" type="button" disabled>Mount Apple Pay Button</button>
+          <button id="btn-abort" type="button" class="secondary" disabled>Abort Payment</button>
+          <button id="btn-reset" type="button" class="secondary">Reset</button>
         </div>
-      </div>
+      </article>
+
+      <article id="section-runtime">
+        <header><h2>4 — Runtime Evidence</h2></header>
+        <div class="runtime-grid">
+          <details open>
+            <summary>SDK Response</summary>
+            <pre id="response-display">No SDK operation completed yet.</pre>
+          </details>
+          <details open>
+            <summary>Event Log</summary>
+            <div id="event-log" role="log" aria-live="polite">
+              <p data-type="info">[--:--:--] Ready. Check availability to begin.</p>
+            </div>
+          </details>
+        </div>
+        <footer>
+          <small>
+            Payment tokens are deliberately redacted. A successful result retains the SDK’s
+            <code>Base64(JSON.stringify(paymentResponse.details))</code> wire contract and must be
+            forwarded directly to the authorised backend.
+          </small>
+        </footer>
+      </article>
     </div>
+  </main>
 
-    <h3>Button Types</h3>
-    <p class="sub">All 15 supported <code>buttonType</code> values — shown in black style.</p>
-    <div class="types-grid" id="types-grid"></div>
+  <footer class="container">
+    <small>
+      vq-digitalwallet-apple v<span data-sdk-version>2.0.1</span> &middot; MIT License &middot;
+      <a href="./api/">API Reference</a> &middot;
+      <a href="https://developer.apple.com/documentation/applepayontheweb"
+         target="_blank" rel="noopener">Apple Pay on the Web</a>
+    </small>
+  </footer>
 
-    <div class="callout">
-      <strong>Note:</strong> The <code>&lt;apple-pay-button&gt;</code> web component renders natively in Safari on macOS and iOS.
-      In other browsers the button may not be visible — this is expected. Your live integration will only present
-      the Apple Pay button to users on supported Apple devices, gated by <code>checkAvailability()</code> returning <code>available</code>.
-    </div>
-  </div>
-</section>
+  <script src="vq-apple-pay.js"></script>
+  <script>
+    'use strict';
 
-<!-- ═══════════════════════════════════════════════════════════ PREREQUISITES -->
-<section class="section alt">
-  <div class="container">
-    <h2>Prerequisites</h2>
-    <p class="sub">Apple Pay on the web requires all four of the following to process a live payment.</p>
-    <div class="prereq-grid">
-      <div class="prereq-item">
-        <span class="prereq-icon">📱</span>
-        <div>
-          <h4>Apple device with Safari</h4>
-          <p>Safari on macOS or iOS, or any iOS 18+ browser via Apple's QR-based payment relay. Apple Pay will not fire on non-Apple hardware.</p>
-        </div>
-      </div>
-      <div class="prereq-item">
-        <span class="prereq-icon">🪪</span>
-        <div>
-          <h4>Apple Merchant ID</h4>
-          <p>Register a Merchant ID in the <a href="https://developer.apple.com" target="_blank" rel="noopener">Apple Developer portal</a>.
-          Format: <code>merchant.com.yourcompany</code></p>
-        </div>
-      </div>
-      <div class="prereq-item">
-        <span class="prereq-icon">🌐</span>
-        <div>
-          <h4>Verified HTTPS domain</h4>
-          <p>Apple verifies domain ownership via a signed file served at
-          <code>/.well-known/apple-developer-merchantid-domain-association</code>
-          over HTTPS. This is a one-time setup step per domain.</p>
-        </div>
-      </div>
-      <div class="prereq-item">
-        <span class="prereq-icon">🔒</span>
-        <div>
-          <h4>Server-side validation endpoint</h4>
-          <p>A backend HTTPS endpoint on your domain that proxies Apple's mTLS merchant validation handshake using your Apple Pay merchant certificate. See the flow below.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    var client = null;
+    var buttonHandle = null;
+    var state = 'idle';
+    var isPaying = false;
+    var VALIDATION_ENDPOINT = '/apple-mocker/api/applepay/validate-merchant';
 
-<!-- ═══════════════════════════════════════════════════════════ QUICK START -->
-<section class="section">
-  <div class="container">
-    <h2>Quick Start</h2>
-    <p class="sub">Full integration in under 25 lines — including optional payer data and shipping fields.</p>
-    <div class="code-wrap">
-      <div class="code-header">
-        <span class="code-lang">JavaScript</span>
-        <button class="copy-btn" id="copy-btn" onclick="copyCode()">Copy</button>
-      </div>
-      <pre><code>&lt;script src="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/vq-apple-pay.js"&gt;&lt;/script&gt;
-
-const applePay = VqApplePay.createVqApplePay({
-  merchant: {
-    identifier: "merchant.com.yourcompany",
-    displayName: "Your Store"
-  },
-  defaults: { countryCode: "ZA", currency: "ZAR" },
-  merchantValidation: {
-    endpoint: "https://your-server.com/applepay/validate"
-  }
-});
-
-const availability = await applePay.checkAvailability();
-if (availability.status === "available") {
-  VqApplePay.mountApplePayButton("pay-button-container", {
-    buttonStyle: "black",
-    buttonType: "buy",
-    onClick: async () =&gt; {
-      const result = await applePay.pay({
-        merchantTransactionId: "ORDER-12345",
-        amount: { value: "99.99", currency: "ZAR" }
-      });
-          await sendPaymentToBackend({ token: result.token });
-    }
-  });
-}</code></pre>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════ VALIDATION FLOW -->
-<section class="section alt">
-  <div class="container">
-    <h2>Merchant Validation Flow</h2>
-    <p class="sub">Apple Pay requires a server-side mTLS handshake before the payment sheet is shown. Your backend acts as the relay.</p>
-
-    <div class="flow">
-      <div class="flow-step">
-        <div class="flow-connector"></div>
-        <div class="flow-num">1</div>
-        <div class="flow-body">
-          <span class="actor a-browser">Browser</span>
-          <h4>User clicks the Apple Pay button</h4>
-          <p>The SDK calls <code>PaymentRequest.show()</code>. The browser fires a <code>merchantvalidation</code> event
-          containing a one-time Apple-issued <code>validationURL</code>.</p>
-        </div>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-connector"></div>
-        <div class="flow-num">2</div>
-        <div class="flow-body">
-          <span class="actor a-sdk">SDK</span>
-          <h4>SDK POSTs to your <code>validationEndpoint</code></h4>
-          <p>The SDK extracts the <code>validationURL</code>, validates it against <code>*.apple.com</code>, then POSTs
-          <code>{ validationURL, merchantIdentifier, displayName, domainName }</code> to the endpoint you configured.</p>
-        </div>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-connector"></div>
-        <div class="flow-num">3</div>
-        <div class="flow-body">
-          <span class="actor a-server">Your server</span>
-          <h4>mTLS request to Apple</h4>
-          <p>Using your Apple Pay merchant certificate, your server makes a mutual TLS request to Apple's
-          <code>validationURL</code> and receives a signed, time-limited merchant session object.</p>
-        </div>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-connector"></div>
-        <div class="flow-num">4</div>
-        <div class="flow-body">
-          <span class="actor a-server">Your server</span>
-          <h4>Merchant session returned to SDK</h4>
-          <p>Your endpoint returns the raw merchant session JSON. The SDK calls <code>event.complete(session)</code>
-          to unlock the Apple Pay sheet for the user.</p>
-        </div>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-connector"></div>
-        <div class="flow-num">5</div>
-        <div class="flow-body">
-          <span class="actor a-browser">Browser</span>
-          <h4>User authorizes payment</h4>
-          <p>The Apple Pay sheet presents the amount, merchant name, card selector, and a biometric authentication prompt
-          (Face ID / Touch ID). The user does not enter card details manually.</p>
-        </div>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-num">6</div>
-        <div class="flow-body">
-          <span class="actor a-sdk">SDK</span>
-          <h4>The payment Promise returns the gateway token</h4>
-          <p>The SDK preserves the original <code>Base64(JSON.stringify(paymentResponse.details))</code> wire format without retaining it.
-          Forward <code>result.token</code> securely to your backend for authorisation and settlement.</p>
-        </div>
-      </div>
-    </div>
-
-    <div style="max-width: 660px; margin: 32px auto 0;">
-      <div class="callout">
-        Server-side merchant validation is outside the scope of this SDK. See Apple's
-        <a href="https://developer.apple.com/documentation/apple_pay_on_the_web/apple_pay_js_api/providing_merchant_validation"
-           target="_blank" rel="noopener" style="color: var(--accent)">Merchant Validation documentation</a>
-        for the mTLS implementation guide.
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════ FOOTER -->
-<footer>
-  <div class="container">
-    <div class="footer-links">
-      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple#readme">v2 API guide</a>
-      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple">GitHub</a>
-      <a href="https://github.com/Veritas-Quaesitor/vq-digitalwallet-apple/blob/main/README.md">README</a>
-    </div>
-    <p>MIT License &mdash; <a href="https://github.com/Veritas-Quaesitor" target="_blank" rel="noopener">Veritas Quaesitor</a></p>
-  </div>
-</footer>
-
-<script>
-  var demoClient = VqApplePay.createVqApplePay({
-    merchant: {
-      identifier: 'merchant.com.example',
-      displayName: 'SDK Demo'
-    },
-    merchantValidation: { endpoint: '/apple-pay/validate' }
-  });
-  demoClient.checkAvailability().catch(function() {});
-
-  var BUTTON_TYPES = [
-    'plain', 'buy', 'pay', 'order', 'donate', 'subscribe',
-    'checkout', 'book', 'add-money', 'contribute', 'reload',
-    'rent', 'save', 'tip', 'top-up'
-  ];
-
-  var grid = document.getElementById('types-grid');
-  BUTTON_TYPES.forEach(function(type) {
-    var item = document.createElement('div');
-    item.className = 'type-item';
-    var btn = document.createElement('apple-pay-button');
-    btn.setAttribute('buttonstyle', 'black');
-    btn.setAttribute('type', type);
-    var label = document.createElement('div');
-    label.className = 'type-label';
-    label.textContent = type;
-    item.appendChild(btn);
-    item.appendChild(label);
-    grid.appendChild(item);
-  });
-
-  var RAW_CODE = [
-    '<script src="https://veritas-quaesitor.github.io/vq-digitalwallet-apple/vq-apple-pay.js"><' + '/script>',
-    '',
-    'const applePay = VqApplePay.createVqApplePay({',
-    '  merchant: {',
-    '    identifier: "merchant.com.yourcompany",',
-    '    displayName: "Your Store"',
-    '  },',
-    '  defaults: { countryCode: "ZA", currency: "ZAR" },',
-    '  merchantValidation: {',
-    '    endpoint: "https://your-server.com/applepay/validate"',
-    '  }',
-    '});',
-    '',
-    'const availability = await applePay.checkAvailability();',
-    'if (availability.status === "available") {',
-    '  VqApplePay.mountApplePayButton("pay-button-container", {',
-    '    buttonStyle: "black",',
-    '    buttonType: "buy",',
-    '    onClick: async () => {',
-    '      const result = await applePay.pay({',
-    '        merchantTransactionId: "ORDER-12345",',
-    '        amount: { value: "99.99", currency: "ZAR" }',
-    '      });',
-    '      await sendPaymentToBackend({ token: result.token });',
-    '    }',
-    '  });',
-    '}'
-  ].join('\n');
-
-  function copyCode() {
-    var btn = document.getElementById('copy-btn');
-    if (!navigator.clipboard) {
-      btn.textContent = 'Not supported';
-      return;
-    }
-    navigator.clipboard.writeText(RAW_CODE).then(function() {
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(function() {
-        btn.textContent = 'Copy';
-        btn.classList.remove('copied');
-      }, 2000);
+    document.querySelectorAll('[data-sdk-version]').forEach(function(element) {
+      element.textContent = VqApplePay.SDK_VERSION;
     });
-  }
-</script>
 
+    function value(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function checked(name) {
+      return Array.from(document.querySelectorAll('input[name="' + name + '"]:checked'))
+        .map(function(input) { return input.value; });
+    }
+
+    function log(message, type) {
+      var entry = document.createElement('p');
+      entry.dataset.type = type || 'info';
+      entry.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+      var eventLog = document.getElementById('event-log');
+      eventLog.prepend(entry);
+      while (eventLog.children.length > 50) eventLog.removeChild(eventLog.lastChild);
+    }
+
+    function displayResponse(operation, result, error) {
+      var safeResult = result;
+      if (result && result.token) {
+        safeResult = Object.assign({}, result, { token: '[REDACTED — forward directly to backend]' });
+      }
+      document.getElementById('response-display').textContent = JSON.stringify(
+        error ? { operation: operation, error: serializeError(error) } : {
+          operation: operation,
+          sdkVersion: VqApplePay.SDK_VERSION,
+          result: safeResult
+        },
+        null,
+        2
+      );
+    }
+
+    function serializeError(error) {
+      if (VqApplePay.isVqWalletError(error)) return error.toJSON();
+      return {
+        name: error && error.name ? error.name : 'Error',
+        message: error && error.message ? error.message : String(error)
+      };
+    }
+
+    function availabilityText(availability) {
+      if (availability.status === 'available') return '✓ Apple Pay is available.';
+      if (availability.status === 'unsupported') {
+        return '⚠ Browser is missing: ' + availability.missing.join(', ') + '.';
+      }
+      return '⚠ Apple Pay is unavailable (' + availability.reason + ').';
+    }
+
+    function setState(nextState, message) {
+      state = nextState;
+      var initButton = document.getElementById('btn-init');
+      var mountButton = document.getElementById('btn-mount');
+      var configControls = document.querySelectorAll(
+        '#config-form input, #config-form select, [data-client-option]'
+      );
+      var status = document.getElementById('init-status');
+      var statusClass = 's-info';
+
+      initButton.disabled = nextState === 'checking' || nextState === 'ready';
+      initButton.textContent = nextState === 'checking'
+        ? 'Checking…'
+        : nextState === 'ready' ? 'Availability Confirmed' : 'Check Availability';
+      mountButton.disabled = nextState !== 'ready';
+
+      configControls.forEach(function(control) {
+        if (control !== initButton) control.disabled = nextState === 'ready' || nextState === 'checking';
+      });
+
+      if (nextState === 'ready') statusClass = 's-ready';
+      if (nextState === 'unavailable') statusClass = 's-warning';
+      if (nextState === 'error') statusClass = 's-error';
+      status.className = statusClass;
+      status.textContent = message || 'Not initialised.';
+    }
+
+    function unmountButton() {
+      if (buttonHandle) buttonHandle.unmount();
+      buttonHandle = null;
+      document.getElementById('apple-pay-button-container').replaceChildren();
+      document.getElementById('btn-mount').textContent = 'Mount Apple Pay Button';
+    }
+
+    async function destroyClient() {
+      unmountButton();
+      if (client) await client.destroy();
+      client = null;
+    }
+
+    function createConfig() {
+      var country = value('payment-country').toUpperCase();
+      var currency = value('payment-currency').toUpperCase();
+      return {
+        merchant: {
+          identifier: value('cfg-merchant-id'),
+          displayName: value('cfg-display-name')
+        },
+        defaults: {
+          countryCode: country,
+          currency: currency,
+          supportedNetworks: checked('network'),
+          merchantCapabilities: checked('capability')
+        },
+        policies: {
+          allowedCountries: [country],
+          allowedCurrencies: [currency]
+        },
+        paymentRequest: {
+          requestPayerName: document.getElementById('cfg-payer-name').checked,
+          requestPayerEmail: document.getElementById('cfg-payer-email').checked,
+          requestPayerPhone: document.getElementById('cfg-payer-phone').checked,
+          requestShipping: document.getElementById('cfg-shipping').checked,
+          shippingType: value('cfg-shipping-type')
+        },
+        merchantValidation: {
+          endpoint: VALIDATION_ENDPOINT,
+          credentials: 'include'
+        },
+        observability: {
+          events: function(event) {
+            log('SDK event: ' + JSON.stringify(event), event.type === 'payment.failed' ? 'error' : 'info');
+          }
+        }
+      };
+    }
+
+    document.getElementById('config-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      setState('checking', 'Loading Apple Pay JS and checking device capability…');
+      log('Creating SDK client and checking Apple Pay availability.', 'info');
+      try {
+        await destroyClient();
+        client = VqApplePay.createVqApplePay(createConfig());
+        var availability = await client.checkAvailability();
+        displayResponse('checkAvailability', availability);
+        var message = availabilityText(availability);
+        if (availability.status === 'available') {
+          setState('ready', message);
+          log('Availability confirmed. Configure the payment and mount the button.', 'success');
+        } else {
+          setState('unavailable', message);
+          log(message, 'warning');
+        }
+      } catch (error) {
+        displayResponse('checkAvailability', null, error);
+        setState('error', '✗ ' + serializeError(error).message);
+        log('Availability check failed: ' + serializeError(error).message, 'error');
+      }
+    });
+
+    document.getElementById('cfg-shipping').addEventListener('change', function(event) {
+      document.getElementById('shipping-type-row').hidden = !event.target.checked;
+    });
+
+    document.getElementById('btn-mount').addEventListener('click', function() {
+      if (!client || state !== 'ready') return;
+      var amount = Number(value('payment-amount'));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        log('Enter a positive payment amount before mounting.', 'error');
+        return;
+      }
+      try {
+        unmountButton();
+        buttonHandle = VqApplePay.mountApplePayButton('apple-pay-button-container', {
+          buttonStyle: value('cfg-button-style'),
+          buttonType: value('cfg-button-type'),
+          locale: value('cfg-button-locale'),
+          onClick: performPayment,
+          onError: function(error) {
+            displayResponse('button', null, error);
+            log('Button flow failed: ' + serializeError(error).message, 'error');
+          }
+        });
+        document.getElementById('btn-mount').textContent = 'Re-mount Apple Pay Button';
+        log('Apple Pay button mounted. Click it to request Apple’s sheet or QR window.', 'success');
+      } catch (error) {
+        displayResponse('mountApplePayButton', null, error);
+        log('Button mount failed: ' + serializeError(error).message, 'error');
+      }
+    });
+
+    async function performPayment() {
+      isPaying = true;
+      document.getElementById('btn-abort').disabled = false;
+      if (buttonHandle) buttonHandle.update({ disabled: true });
+      log('Calling client.pay(); Apple now controls the sheet or QR window.', 'info');
+      try {
+        var result = await client.pay({
+          merchantTransactionId: value('payment-transaction-id'),
+          amount: {
+            value: Number(value('payment-amount')).toFixed(2),
+            currency: value('payment-currency').toUpperCase()
+          },
+          countryCode: value('payment-country').toUpperCase(),
+          description: value('payment-description')
+        });
+        displayResponse('pay', result);
+        log('Payment succeeded; token intentionally hidden and ready for backend forwarding.', 'success');
+      } catch (error) {
+        displayResponse('pay', null, error);
+        var detail = serializeError(error);
+        log('Payment stopped: ' + detail.message, detail.code === 'PAYMENT_CANCELLED' ? 'warning' : 'error');
+      } finally {
+        isPaying = false;
+        document.getElementById('btn-abort').disabled = true;
+        if (buttonHandle) buttonHandle.update({ disabled: false });
+      }
+    }
+
+    document.getElementById('btn-abort').addEventListener('click', async function() {
+      if (!client || !isPaying) return;
+      await client.abort();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', async function() {
+      await destroyClient();
+      document.getElementById('config-form').reset();
+      ['cfg-payer-name', 'cfg-payer-email', 'cfg-payer-phone', 'cfg-shipping']
+        .forEach(function(id) { document.getElementById(id).checked = false; });
+      document.getElementById('cfg-shipping-type').value = 'shipping';
+      document.getElementById('shipping-type-row').hidden = true;
+      document.getElementById('payment-transaction-id').value = 'APPLEPAY-TEST-001';
+      document.getElementById('payment-amount').value = '1.59';
+      document.getElementById('payment-currency').value = 'ZAR';
+      document.getElementById('payment-country').value = 'ZA';
+      document.getElementById('payment-description').value = 'Apple Pay SDK test payment';
+      document.getElementById('cfg-button-style').value = 'black';
+      document.getElementById('cfg-button-type').value = 'buy';
+      document.getElementById('cfg-button-locale').value = 'en-ZA';
+      document.getElementById('btn-abort').disabled = true;
+      document.getElementById('response-display').textContent = 'No SDK operation completed yet.';
+      setState('idle', 'Not initialised.');
+      log('SDK client and mounted button reset.', 'info');
+    });
+
+    setState('idle', 'Not initialised.');
+  </script>
 </body>
 </html>

@@ -3,7 +3,7 @@ const {
   VqWalletError,
 } = require("../src/index.ts");
 const {
-  resolveV2Config,
+  resolveConfig,
   normalizePaymentRequest,
 } = require("../src/core/config.ts");
 const { createSdkRequestId } = require("../src/core/ids.ts");
@@ -43,7 +43,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-describe("secure v2 Apple Pay contract", () => {
+describe("secure Apple Pay client contract", () => {
   beforeEach(() => {
     global.setTimeout.mockImplementation(() => 1);
     global.clearTimeout.mockImplementation(() => undefined);
@@ -55,7 +55,7 @@ describe("secure v2 Apple Pay contract", () => {
     const configSnapshot = JSON.parse(JSON.stringify(callerConfig));
     const paymentSnapshot = JSON.parse(JSON.stringify(callerPayment));
 
-    const resolved = resolveV2Config(callerConfig);
+    const resolved = resolveConfig(callerConfig);
     const normalized = normalizePaymentRequest(callerPayment, resolved);
 
     expect(callerConfig).toEqual(configSnapshot);
@@ -106,6 +106,31 @@ describe("secure v2 Apple Pay contract", () => {
       capabilities: { supportsVersion: 3 },
     });
     expect(constructor).toHaveBeenCalledTimes(1);
+  });
+
+  test("uses the PaymentRequest implementation installed by the Apple SDK loader", async () => {
+    const nativeCanMakePayment = jest.fn(() => Promise.resolve(false));
+    const nativePaymentRequest = jest.fn(() => ({
+      canMakePayment: nativeCanMakePayment,
+    }));
+    const appleCanMakePayment = jest.fn(() => Promise.resolve(true));
+    const applePaymentRequest = jest.fn(() => ({
+      canMakePayment: appleCanMakePayment,
+    }));
+    global.PaymentRequest = nativePaymentRequest;
+    const loader = {
+      load: jest.fn(async () => {
+        global.PaymentRequest = applePaymentRequest;
+      }),
+    };
+    const client = createVqApplePay(config({ platform: { loader } }));
+
+    await expect(client.checkAvailability()).resolves.toEqual({ status: "available" });
+    expect(loader.load).toHaveBeenCalledTimes(1);
+    expect(nativePaymentRequest).not.toHaveBeenCalled();
+    expect(nativeCanMakePayment).not.toHaveBeenCalled();
+    expect(applePaymentRequest).toHaveBeenCalledTimes(1);
+    expect(appleCanMakePayment).toHaveBeenCalledTimes(1);
   });
 
   test("reports unsupported environments without throwing", async () => {
@@ -520,7 +545,7 @@ describe("secure v2 Apple Pay contract", () => {
 
     expect(error.toJSON()).toEqual({
       name: "VqWalletError",
-      sdkVersion: "2.0.0",
+      sdkVersion: "2.0.1",
       code: "PAYMENT_FAILED",
       category: "payment",
       message: "Apple Pay failed",

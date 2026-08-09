@@ -1,12 +1,12 @@
-import type { V2PaymentResponse } from "../browser/environment.js";
+import type { BrowserPaymentResponse } from "../browser/environment.js";
 import type {
   ApplePayPaymentResult,
   NormalizedApplePayPaymentRequest,
 } from "../core/contracts.js";
 import { VqWalletError } from "../core/errors.js";
 
-export function mapV2PaymentResponse(
-  response: V2PaymentResponse,
+export function mapPaymentResponse(
+  response: BrowserPaymentResponse,
   request: NormalizedApplePayPaymentRequest,
   sdkRequestId: string,
   encodeBase64: (data: string) => string,
