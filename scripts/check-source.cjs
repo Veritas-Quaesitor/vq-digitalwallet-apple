@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { parse } = require("parse5");
 
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -101,7 +102,16 @@ for (const buttonType of [
   assert.match(demo, new RegExp(`<option value="${buttonType}"`), `demo lacks Apple Pay button type ${buttonType}`);
 }
 assert.match(demo, /token intentionally hidden/, "demo does not protect returned payment tokens");
-for (const [, inlineScript] of demo.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
+const inlineScripts = [];
+const collectInlineScripts = (node) => {
+  if (node.nodeName === "script" && !node.attrs?.some(({ name }) => name === "src")) {
+    inlineScripts.push((node.childNodes ?? []).map(({ value }) => value ?? "").join(""));
+  }
+  for (const child of node.childNodes ?? []) collectInlineScripts(child);
+};
+collectInlineScripts(parse(demo));
+assert.ok(inlineScripts.length > 0, "demo must contain at least one inline script to validate");
+for (const inlineScript of inlineScripts) {
   if (inlineScript.trim()) new vm.Script(inlineScript, { filename: "docs/demo.html" });
 }
 assert.match(readme, /Base64\(JSON\.stringify\(paymentResponse\.details\)\)/, "README does not document the payment wire contract");
